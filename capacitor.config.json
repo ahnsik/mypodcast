@@ -1,0 +1,11 @@
+{
+  "appId": "com.mypodcast.app",
+  "appName": "MyPodcast",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610" width="1000" height="610" role="img" aria-labelledby="t d">
+  <title id="t">MyPodcast 전체 아키텍처</title>
+  <desc id="d">브라우저 모드에서는 server.js가 API 요청을 대신 보내고, Android 앱 모드에서는 CapacitorHttp가 같은 역할을 한다. 오디오는 두 모드 모두 스트림 서버에서 직접 재생한다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7385"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a45"/></marker>
+    <style>
+      text { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; fill: #1f2430; }
+      .h { font-size: 17px; font-weight: 800; }
+      .t { font-size: 15px; font-weight: 700; }
+      .s { font-size: 12.5px; fill: #5b6475; }
+      .m { font-family: Consolas, "D2Coding", monospace; font-size: 12px; fill: #8a4b2a; }
+      .lbl { font-size: 12px; fill: #4a5263; }
+      .group { fill: #f6f7f9; stroke: #dde1e8; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .box { fill: #fff; stroke: #c9ced8; stroke-width: 1.5; }
+      .blue { fill: #eef4ff; stroke: #5b8def; stroke-width: 1.5; }
+      .acc { fill: #fff3ec; stroke: #ff7a45; stroke-width: 1.5; }
+      .green { fill: #ecf8f1; stroke: #3fae6b; stroke-width: 1.5; }
+      .ext { fill: #fff; stroke: #b9c0cc; stroke-width: 1.3; }
+      .line { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+      .audio { stroke: #ff7a45; stroke-width: 2; fill: none; stroke-dasharray: 7 5; }
+    </style>
+  </defs>
+
+  <!-- ① 브라우저 모드 -->
+  <rect class="group" x="20" y="20" width="470" height="395" rx="16"/>
+  <text class="h" x="40" y="52">① 브라우저 모드</text>
+  <text class="s" x="40" y="74">npm start → http://localhost:3000</text>
+
+  <rect class="blue" x="45" y="95" width="420" height="118" rx="12"/>
+  <text class="t" x="65" y="124">웹 브라우저</text>
+  <text class="s" x="65" y="148">public/ — index.html · style.css · app.js</text>
+  <text class="s" x="65" y="170">&lt;audio&gt; 요소 (+ 필요할 때만 hls.js)</text>
+  <text class="s" x="65" y="192">localStorage — 즐겨찾기 · 구독 · 재생 위치</text>
+
+  <rect class="acc" x="45" y="285" width="420" height="105" rx="12"/>
+  <text class="t" x="65" y="314">server.js <tspan class="s">(Node.js, 외부 패키지 없음)</tspan></text>
+  <text class="s" x="65" y="338">정적 파일 제공 (public/)</text>
+  <text class="s" x="65" y="360"><tspan class="m">/api/*</tspan> 프록시 — CORS 우회 · 메모리 캐시</text>
+
+  <path class="line" d="M190 213 V281" marker-end="url(#a)"/>
+  <text class="m" x="200" y="252">fetch('/api/…')</text>
+
+  <!-- ② Android 앱 모드 -->
+  <rect class="group" x="510" y="20" width="470" height="395" rx="16"/>
+  <text class="h" x="530" y="52">② Android 앱 모드</text>
+  <text class="s" x="530" y="74">Capacitor로 감싼 APK — 서버 없음</text>
+
+  <rect class="blue" x="535" y="95" width="420" height="118" rx="12"/>
+  <text class="t" x="555" y="124">Android WebView</text>
+  <text class="s" x="555" y="148">같은 public/ 코드 + vendor/capacitor.js</text>
+  <text class="s" x="555" y="170">&lt;audio&gt; 요소 (HLS는 시스템 재생기가 처리)</text>
+  <text class="s" x="555" y="192"><tspan class="m">NATIVE = true</tspan> → nativeApi()로 /api/* 처리</text>
+
+  <rect class="acc" x="535" y="285" width="200" height="105" rx="12"/>
+  <text class="t" x="553" y="314">CapacitorHttp</text>
+  <text class="s" x="553" y="338">네이티브 HTTP 요청</text>
+  <text class="s" x="553" y="360">CORS 제한 없음</text>
+
+  <rect class="green" x="755" y="285" width="200" height="105" rx="12"/>
+  <text class="t" x="773" y="314">PlaybackService</text>
+  <text class="s" x="773" y="338">포그라운드 서비스</text>
+  <text class="s" x="773" y="360">MediaSession · 미디어 알림</text>
+
+  <path class="line" d="M635 213 V281" marker-end="url(#a)"/>
+  <text class="m" x="645" y="252">request()</text>
+  <path class="line" d="M840 217 V281" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="850" y="244">update ↓</text>
+  <text class="lbl" x="850" y="262">control ↑</text>
+
+  <!-- 외부 서비스 -->
+  <rect class="group" x="20" y="440" width="960" height="125" rx="16" style="fill:#fbfbfc"/>
+  <text class="t" x="40" y="466">외부 서비스 (인터넷)</text>
+
+  <rect class="ext" x="35" y="480" width="170" height="68" rx="10"/>
+  <text class="t" x="50" y="507">Radio Browser</text>
+  <text class="s" x="50" y="530">방송국 검색 (미러 3곳)</text>
+
+  <rect class="ext" x="215" y="480" width="170" height="68" rx="10"/>
+  <text class="t" x="230" y="507">iTunes Search</text>
+  <text class="s" x="230" y="530">팟캐스트 검색 · 조회</text>
+
+  <rect class="acc" x="395" y="480" width="210" height="68" rx="10"/>
+  <text class="t" x="412" y="507">오디오 스트림</text>
+  <text class="s" x="412" y="530">MP3 · AAC · HLS(.m3u8)</text>
+
+  <rect class="ext" x="615" y="480" width="170" height="68" rx="10"/>
+  <text class="t" x="630" y="507">Apple 인기 차트</text>
+  <text class="s" x="630" y="530">한국 Top 40</text>
+
+  <rect class="ext" x="795" y="480" width="170" height="68" rx="10"/>
+  <text class="t" x="810" y="507">팟캐스트 RSS</text>
+  <text class="s" x="810" y="530">에피소드 목록 (XML)</text>
+
+  <!-- API 요청 -->
+  <path class="line" d="M255 390 V436" marker-end="url(#a)"/>
+  <text class="lbl" x="265" y="420">API · RSS 요청</text>
+  <path class="line" d="M635 390 V436" marker-end="url(#a)"/>
+  <text class="lbl" x="645" y="420">API · RSS 요청</text>
+
+  <!-- 오디오 직접 재생 -->
+  <path class="audio" d="M465 154 H478 V476" marker-end="url(#ao)"/>
+  <path class="audio" d="M535 154 H522 V476" marker-end="url(#ao)"/>
+
+  <!-- 범례 -->
+  <line class="line" x1="40" y1="590" x2="80" y2="590"/>
+  <text class="lbl" x="90" y="594">API · RSS 요청 (텍스트 데이터)</text>
+  <line class="audio" x1="320" y1="590" x2="360" y2="590"/>
+  <text class="lbl" x="370" y="594">오디오는 프록시를 거치지 않고 스트림 서버에서 직접 재생</text>
+</svg>

@@ -1,0 +1,25 @@
+{
+  "name": "mypodcast",
+  "version": "1.0.0",
+  "description": "인터넷 라디오 & 팟캐스트 플레이어",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "vendor": "node -e \"const fs=require('fs');fs.mkdirSync('public/vendor',{recursive:true});fs.copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','public/vendor/capacitor.js');fs.copyFileSync('node_modules/hls.js/dist/hls.min.js','public/vendor/hls.min.js')\"",
+    "android:sync": "npm run vendor && cap sync android",
+    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug && copy /Y app\\build\\outputs\\apk\\debug\\app-debug.apk ..\\MyPodcast-debug.apk",
+    "android:open": "cap open android"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "hls.js": "^1.7.5"
+  }
+}

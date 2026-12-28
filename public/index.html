@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyPodcast · 라디오 & 팟캐스트</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📻%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">📻</span> MyPodcast</div>
+    <nav class="tabs">
+      <button class="tab active" data-view="radio">라디오</button>
+      <button class="tab" data-view="podcast">팟캐스트</button>
+      <button class="tab" data-view="library">내 보관함</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 라디오 -->
+    <section id="view-radio" class="view active">
+      <form id="radio-form" class="searchbar">
+        <input id="radio-q" type="search" placeholder="방송국 이름 검색 (예: KBS, BBC, jazz)" autocomplete="off">
+        <select id="radio-country" title="국가">
+          <option value="KR">🇰🇷 한국</option>
+          <option value="">🌐 전 세계</option>
+          <option value="US">🇺🇸 미국</option>
+          <option value="JP">🇯🇵 일본</option>
+          <option value="GB">🇬🇧 영국</option>
+          <option value="FR">🇫🇷 프랑스</option>
+          <option value="DE">🇩🇪 독일</option>
+        </select>
+        <button type="submit" class="btn primary">검색</button>
+      </form>
+      <div class="chips" id="radio-tags"></div>
+      <h2 class="section-title" id="radio-heading">인기 방송국</h2>
+      <div id="radio-list" class="station-grid"></div>
+    </section>
+
+    <!-- 팟캐스트 -->
+    <section id="view-podcast" class="view">
+      <form id="podcast-form" class="searchbar">
+        <input id="podcast-q" type="search" placeholder="팟캐스트 검색 또는 RSS 주소 붙여넣기" autocomplete="off">
+        <button type="submit" class="btn primary">검색</button>
+      </form>
+      <div id="podcast-browse">
+        <h2 class="section-title" id="podcast-heading">인기 팟캐스트</h2>
+        <div id="podcast-list" class="cover-grid"></div>
+      </div>
+      <div id="podcast-detail" hidden></div>
+    </section>
+
+    <!-- 보관함 -->
+    <section id="view-library" class="view">
+      <h2 class="section-title">이어 듣기</h2>
+      <ul id="continue-list" class="episodes compact"></ul>
+      <h2 class="section-title">즐겨찾는 방송국</h2>
+      <div id="fav-stations" class="station-grid"></div>
+      <h2 class="section-title">구독 중인 팟캐스트</h2>
+      <div id="subs-list" class="cover-grid"></div>
+    </section>
+  </main>
+
+  <!-- 하단 플레이어 -->
+  <footer class="player" id="player">
+    <div class="np">
+      <img id="np-art" alt="">
+      <div class="np-text">
+        <div id="np-title" class="np-title">재생 중인 항목 없음</div>
+        <div id="np-sub" class="np-sub">방송국이나 에피소드를 선택하세요</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="buttons">
+        <button class="ctrl" id="btn-back" title="15초 뒤로 (←)"></button>
+        <button class="ctrl play" id="btn-play" title="재생/일시정지 (Space)"></button>
+        <button class="ctrl" id="btn-fwd" title="30초 앞으로 (→)"></button>
+        <button class="ctrl" id="btn-next" title="다음 에피소드"></button>
+      </div>
+      <div class="progress">
+        <span id="t-cur">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+        <span id="t-dur">0:00</span>
+      </div>
+      <div class="live-badge"><span class="dot"></span> LIVE</div>
+    </div>
+
+    <div class="extras">
+      <button class="pill" id="btn-rate" title="재생 속도">1.0×</button>
+      <button class="pill" id="btn-sleep" title="취침 타이머">🌙 끔</button>
+      <button class="ctrl small" id="btn-mute" title="음소거 (M)"></button>
+      <input type="range" id="volume" min="0" max="1" step="0.01" aria-label="볼륨">
+    </div>
+  </footer>
+
+  <div id="toast" role="status"></div>
+  <audio id="audio" preload="none"></audio>
+  <script src="vendor/capacitor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

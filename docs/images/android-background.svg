@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-labelledby="t d">
+  <title id="t">Android 백그라운드 재생 구조</title>
+  <desc id="d">app.js가 PlaybackServicePlugin을 통해 PlaybackService에 재생 상태를 알리고, 서비스는 알림과 MediaSession을 띄운다. 알림이나 이어폰 버튼 입력은 반대 방향으로 app.js에 전달된다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5263"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fae6b"/></marker>
+    <style>
+      text { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; fill: #1f2430; }
+      .t { font-size: 15px; font-weight: 700; }
+      .k { font-size: 11px; font-weight: 800; letter-spacing: .06em; fill: #8a92a3; }
+      .s { font-size: 12.5px; fill: #5b6475; }
+      .m { font-family: Consolas, "D2Coding", monospace; font-size: 12px; fill: #8a4b2a; }
+      .el { font-size: 12px; fill: #4a5263; }
+      .blue { fill: #eef4ff; stroke: #5b8def; stroke-width: 1.5; }
+      .acc { fill: #fff3ec; stroke: #ff7a45; stroke-width: 1.5; }
+      .green { fill: #ecf8f1; stroke: #3fae6b; stroke-width: 1.5; }
+      .sys { fill: #f6f7f9; stroke: #b9c0cc; stroke-width: 1.5; }
+      .chip { fill: #fff; stroke: #c9ced8; stroke-width: 1.3; }
+      .act { fill: #fff; stroke: #dde1e8; stroke-width: 1.5; }
+      .line { stroke: #4a5263; stroke-width: 1.6; fill: none; }
+      .ret { stroke: #3fae6b; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+      .note { fill: #fffbe8; stroke: #e6c84f; stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <!-- 상단 3개 계층 -->
+  <text class="k" x="30" y="44">WEB (JavaScript)</text>
+  <rect class="blue" x="30" y="56" width="210" height="178" rx="12"/>
+  <text class="t" x="48" y="84">app.js</text>
+  <text class="m" x="48" y="110">syncNative()</text>
+  <text class="s" x="48" y="130">play · pause · playing 때</text>
+  <text class="s" x="48" y="148">재생 상태를 전달</text>
+  <text class="m" x="48" y="178">addListener('control')</text>
+  <text class="s" x="48" y="198">→ 재생 · 일시정지 · 다음</text>
+  <text class="s" x="48" y="216">→ 15초 뒤로 · 30초 앞으로</text>
+
+  <text class="k" x="395" y="44">CAPACITOR PLUGIN (Java)</text>
+  <rect class="acc" x="395" y="56" width="210" height="178" rx="12"/>
+  <text class="t" x="413" y="84">PlaybackServicePlugin</text>
+  <text class="m" x="413" y="110">update({…}) · stop()</text>
+  <text class="s" x="413" y="130">JS 호출을 서비스로 전달</text>
+  <text class="m" x="413" y="160">emit(action)</text>
+  <text class="s" x="413" y="180">서비스 입력을 JS 이벤트로</text>
+  <text class="s" x="413" y="210">알림 권한 요청 (Android 13+)</text>
+
+  <text class="k" x="760" y="44">FOREGROUND SERVICE (Java)</text>
+  <rect class="green" x="760" y="56" width="210" height="178" rx="12"/>
+  <text class="t" x="778" y="84">PlaybackService</text>
+  <text class="s" x="778" y="110">startForeground</text>
+  <text class="m" x="778" y="128">(mediaPlayback)</text>
+  <text class="s" x="778" y="154">MediaSessionCompat</text>
+  <text class="s" x="778" y="180">재생 중에만 WakeLock</text>
+  <text class="s" x="778" y="198">· WifiLock 보유</text>
+  <text class="s" x="778" y="222">앱을 밀어 닫으면 종료</text>
+
+  <!-- 정방향: 상태 전달 -->
+  <path class="line" d="M240 104 H391" marker-end="url(#a)"/>
+  <text class="m" x="316" y="96" text-anchor="middle">update({…})</text>
+  <text class="el" x="316" y="122" text-anchor="middle">제목 · 재생 여부 · 라이브</text>
+
+  <path class="line" d="M605 104 H756" marker-end="url(#a)"/>
+  <text class="el" x="681" y="96" text-anchor="middle">처음: 서비스 시작</text>
+  <text class="el" x="681" y="122" text-anchor="middle">이후: apply()로 갱신</text>
+
+  <!-- 역방향: 버튼 입력 -->
+  <path class="ret" d="M760 186 H609" marker-end="url(#ag)"/>
+  <text class="m" x="684" y="178" text-anchor="middle" style="fill:#2d8a52">emit(action)</text>
+
+  <path class="ret" d="M395 186 H244" marker-end="url(#ag)"/>
+  <text class="m" x="320" y="178" text-anchor="middle" style="fill:#2d8a52">'control' 이벤트</text>
+  <text class="el" x="320" y="206" text-anchor="middle">{ action: 'pause' … }</text>
+
+  <!-- 서비스 ↔ 시스템 -->
+  <rect class="sys" x="600" y="330" width="370" height="140" rx="12"/>
+  <text class="t" x="618" y="358">Android 시스템 (MediaSession)</text>
+  <rect class="chip" x="615" y="380" width="108" height="70" rx="10"/>
+  <text class="s" x="669" y="420" text-anchor="middle" style="fill:#1f2430">알림창 컨트롤</text>
+  <rect class="chip" x="733" y="380" width="108" height="70" rx="10"/>
+  <text class="s" x="787" y="420" text-anchor="middle" style="fill:#1f2430">잠금 화면</text>
+  <rect class="chip" x="851" y="380" width="108" height="70" rx="10"/>
+  <text class="s" x="905" y="410" text-anchor="middle" style="fill:#1f2430">블루투스 ·</text>
+  <text class="s" x="905" y="430" text-anchor="middle" style="fill:#1f2430">이어폰 버튼</text>
+
+  <path class="line" d="M830 234 V326" marker-end="url(#a)"/>
+  <text class="el" x="822" y="276" text-anchor="end">알림 · 메타데이터</text>
+  <text class="el" x="822" y="294" text-anchor="end">· 재생 상태</text>
+  <path class="ret" d="M910 330 V238" marker-end="url(#ag)"/>
+  <text class="el" x="918" y="286">버튼 누름</text>
+
+  <!-- MainActivity -->
+  <rect class="act" x="30" y="330" width="530" height="140" rx="12"/>
+  <text class="t" x="48" y="358">MainActivity — 뒤로 가기 키</text>
+  <rect class="chip" x="48" y="380" width="86" height="44" rx="8"/>
+  <text class="s" x="91" y="407" text-anchor="middle" style="fill:#1f2430">뒤로 키</text>
+  <path class="line" d="M134 402 H156" marker-end="url(#a)"/>
+  <rect class="chip" x="160" y="380" width="150" height="44" rx="8"/>
+  <text class="m" x="235" y="407" text-anchor="middle">mpHandleBack()</text>
+  <path class="line" d="M310 402 H332" marker-end="url(#a)"/>
+  <text class="el" x="340" y="390"><tspan style="font-weight:700">true</tspan> → 앱 안에서 화면 이동</text>
+  <text class="el" x="340" y="414"><tspan style="font-weight:700">false</tspan> → <tspan class="m">moveTaskToBack</tspan></text>
+  <text class="el" x="340" y="436">(종료 대신 백그라운드, 재생 유지)</text>
+  <text class="s" x="48" y="456">상세 화면 → 목록, 다른 탭 → 라디오 탭, 그다음엔 백그라운드로</text>
+
+  <path class="line" d="M135 330 V238" marker-end="url(#a)"/>
+  <text class="m" x="143" y="290">evaluateJavascript</text>
+
+  <!-- 왜 필요한가 -->
+  <rect class="note" x="30" y="500" width="940" height="80" rx="12"/>
+  <text class="t" x="50" y="528" style="font-size:14px">왜 포그라운드 서비스가 필요한가?</text>
+  <text class="el" x="50" y="552">Android는 화면에 보이지 않는 앱을 곧 얼리거나 종료합니다. 알림을 띄운 포그라운드 서비스가 있으면 ‘사용 중인 앱’으로 취급되어</text>
+  <text class="el" x="50" y="570">WebView 안의 &lt;audio&gt;가 화면을 끄거나 다른 앱을 써도 계속 재생됩니다. Capacitor는 백그라운드에서 WebView를 멈추지 않으므로 이것만으로 충분합니다.</text>
+</svg>
